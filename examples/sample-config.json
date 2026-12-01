@@ -1,0 +1,6 @@
+{
+  "default_category": "coding",
+  "watch_interval": 10,
+  "auto_push": false,
+  "log_file": "activity/worklog.jsonl"
+}
