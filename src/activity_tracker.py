@@ -22,6 +22,7 @@ from src.formatters import format_stats, format_table  # noqa: E402
 from src.git_utils import ensure_repo, has_staged_changes, run_git  # noqa: E402
 from src.models import WorkEntry  # noqa: E402
 from src.search import search_entries  # noqa: E402
+from src.server import run_server  # noqa: E402
 from src.stats import compute_stats  # noqa: E402
 from src.storage import append_entry, read_entries  # noqa: E402
 from src.summary import build_summary  # noqa: E402
@@ -142,6 +143,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("verify", help="Verify JSONL schema integrity of the worklog.")
     sub.add_parser("doctor", help="Run repository and worklog health diagnostics.")
+
+    serve_parser = sub.add_parser("serve", help="Start live HTTP status and analytics dashboard.")
+    serve_parser.add_argument("--host", default="0.0.0.0", help="Bind address (default: 0.0.0.0).")
+    serve_parser.add_argument("--port", type=int, default=8000, help="TCP port (default: 8000).")
     return parser
 
 
@@ -210,6 +215,9 @@ def main(argv: list[str] | None = None) -> int:
                 badge = "PASS" if item.passed else "FAIL"
                 print(f"[{badge}] {item.name}: {item.detail}")
             return 0 if all(r.passed for r in results) else 1
+        if args.command == "serve":
+            run_server(host=args.host, port=args.port, log_file=args.log_file)
+            return 0
         return 0
     except (RuntimeError, ValueError, OSError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
