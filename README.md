@@ -1,6 +1,7 @@
 # RH Activity Tracker
 
 [![CI](https://github.com/zomop/rh/actions/workflows/ci.yml/badge.svg)](https://github.com/zomop/rh/actions/workflows/ci.yml)
+[![24/7 Health Check](https://github.com/zomop/rh/actions/workflows/scheduled-health.yml/badge.svg)](https://github.com/zomop/rh/actions/workflows/scheduled-health.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
@@ -52,7 +53,14 @@ python src/activity_tracker.py export --format md --output activity/report.md
 # Verify JSONL schema integrity & repository health
 python src/activity_tracker.py verify
 python src/activity_tracker.py doctor
+
+# Launch live HTTP status & worklog dashboard
+python src/activity_tracker.py serve --host 0.0.0.0 --port 8000
 ```
+
+### Automated 24/7 Cloud Health Check
+
+GitHub Actions runs [`.github/workflows/scheduled-health.yml`](./.github/workflows/scheduled-health.yml) automatically every 6 hours (`0 */6 * * *`) and on manual `workflow_dispatch` to verify schema integrity, run the full test suite, and publish a live Markdown digest to the GitHub Actions Job Summary—without generating synthetic commits.
 
 ### Automatically commit real file changes
 

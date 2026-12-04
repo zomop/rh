@@ -1,0 +1,41 @@
+name: Scheduled Health & Digest
+
+on:
+  schedule:
+    # Runs automatically every 6 hours (24/7 in GitHub Actions)
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify worklog schema integrity
+        run: python src/activity_tracker.py verify
+
+      - name: Run full test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Publish live worklog report to Job Summary
+        run: |
+          {
+            echo "## RH Activity Tracker — Automated 24/7 Health Check"
+            echo ""
+            echo '```text'
+            python src/activity_tracker.py stats
+            echo '```'
+            echo ""
+            python src/activity_tracker.py export --format md --output /tmp/worklog-report.md
+            cat /tmp/worklog-report.md
+          } >> "$GITHUB_STEP_SUMMARY"
